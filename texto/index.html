@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Croqui por texto</title>
+<meta name="theme-color" content="#660099">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../icones/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icones/icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="texto.css">
+</head>
+<body>
+<header><h1>Croqui por texto</h1><p>Escreva ou dite o que foi feito. A folha se desenha sozinha.</p></header>
+<main>
+<section>
+  <h2><label for="msg">O que foi feito</label></h2>
+  <p class="small">Comece pela primária. Para o cabo, use o número pequeno ao lado de cada poste: <b>troquei cabo do poste 2 ao 7</b>. Dá para usar o microfone do teclado.</p>
+  <textarea id="msg" rows="8" spellcheck="false" placeholder="cabo 01, primária 205&#10;troquei cabo do poste 2 ao 7&#10;conector 4"></textarea>
+  <div class="row" id="chips" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px"></div>
+  <div class="row"><button id="limpa">Novo croqui</button><button id="ex2">Ver exemplo</button></div>
+  <div id="aviso" aria-live="polite"></div>
+  <p id="nota" class="small" aria-live="polite" style="margin:6px 0 0"></p>
+</section>
+<section class="desk">
+  <div class="row" style="margin:0;align-items:center"><h2 style="margin:0 auto 0 0">Folha</h2><button id="enviar" hidden>Enviar PDF</button><button class="main" id="salvar">Salvar PDF</button></div>
+  <div class="sheet" id="folha" tabindex="0" aria-label="Croqui gerado, role para o lado para ver inteiro"></div>
+  <p class="small" id="st" aria-live="polite" style="margin:8px 0 0"></p>
+</section>
+<section>
+  <h2>Trajeto da primária</h2>
+  <p>É feito uma vez. Na próxima ocorrência da mesma primária, o desenho volta pronto neste celular.</p>
+  <div class="row"><button id="usarMapa">Usar o mapa com GPS</button><a href="../" style="align-self:center">Abrir o mapa</a></div>
+  <p id="stMapa" class="bad" aria-live="polite"></p>
+  <div id="porMapa" hidden><p id="infoMapa"></p><button id="voltaTexto">Trocar por texto</button></div>
+  <div id="porTexto">
+    <textarea id="traj" rows="8" spellcheck="false" aria-label="Trajeto da primária por texto" placeholder="rua R. das Acácias, 9 postes, vão 35&#10;ctop 2001 verde poste 2 portas 01-08&#10;vira à direita: R. dos Ipês, 5 postes, vão 30"></textarea>
+    <details><summary>Palavras aceitas no trajeto</summary>
+    <ul>
+      <li><b>rua</b> Nome, 9 postes, vão 35 (metros entre postes; ou um por um: vãos 35, 40, 38)</li>
+      <li><b>vira à direita</b> ou <b>à esquerda</b>: Nome, 5 postes</li>
+      <li><b>segue</b>: Nome, 4 postes</li>
+      <li><b>ramal do poste 6 à direita</b>: Nome, 5 postes (com <b>voltando</b>, sai na diagonal)</li>
+      <li><b>continua embaixo</b> quebra o desenho com a marca 1</li>
+      <li><b>ctop</b> 2001 verde poste 2 portas 01-08</li>
+      <li><b>xm postes</b> 2, 5 para poste de madeira (os demais saem XC)</li>
+    </ul>
+    <p class="small">Nas linhas ctop, xm e ramal, conte o poste dentro do trecho que vem logo acima.</p></details>
+  </div>
+</section>
+</main>
+<script src="texto.js"></script>
+</body>
+</html>

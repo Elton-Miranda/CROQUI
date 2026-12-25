@@ -37,6 +37,20 @@ O jeito mais rápido de fazer o croqui é não desenhar:
 
 O mapa e a busca de endereço precisam de internet. Os trechos de mapa já vistos ficam guardados no celular. Sem sinal numa região nova, use o modo com a grade, que funciona sempre.
 
+## Croqui por texto (versão separada)
+
+Fica na pasta `texto/` e não altera o app do piloto. Link: `https://elton-miranda.github.io/CROQUI/texto/`
+
+1. O técnico escreve (ou dita) o que fez, por exemplo: `cabo 01, primária 205`, `troquei cabo do poste 2 ao 7`, `conector 4`.
+2. O trajeto da primária é feito **uma vez só**, por texto ou aproveitando o mapeamento com GPS do app (botão **Usar o mapa com GPS**). Na próxima ocorrência da mesma primária, o desenho volta pronto.
+3. A folha sai em **PDF**. Só aparece preenchido o que foi informado.
+
+**Ponteamento:** 1 a cada 3 metros de cabo instalado, calculado sozinho e arredondado para baixo. A metragem vem do mapa, do `vão` escrito no trajeto ou da própria mensagem (`troquei 210m de cabo do poste 2 ao 7`). Se o técnico escrever a quantidade, vale a dele. Para mudar a regra: `METROS_POR_PONTEAMENTO` em `texto/texto.js`.
+
+**Símbolos:** vermelho = cabo instalado, azul = substituído, cinza = existente, bolinha = ponteamento, XC = poste de concreto, XM = poste de madeira.
+
+Os trajetos ficam guardados em cada celular. Eles ainda não passam de um técnico para outro.
+
 ## Versão 2 (outubro de 2026): o que mudou
 
 - **Toque com encaixe:** não precisa mirar na bolinha cinza, o toque vai para o ponto mais próximo.
