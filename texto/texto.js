@@ -125,8 +125,8 @@ function desenha(r,T){
     P.slice(c.ramal?1:0).forEach((p,pi,PP)=>{const nx=PP[pi+1],cv=nx&&nx.d[0]*p.d[0]+nx.d[1]*p.d[1]<.9?9:0,n=[p.d[1],-p.d[0]];tx(X(p)+n[0]*13,Y(p)+n[1]*9+4,p.k,f,B,'middle',600);usa[p.k]=1;tx(X(p)-n[0]*8-p.d[0]*cv,Y(p)-n[1]*8-p.d[1]*cv+3,p.i,8,'#6b7080','middle')});
     c.s.forEach((s,si)=>{if(!s.nome||!s.p.length)return;const vv=c.s[si+1],ini=!!s.o,a=ini?s.o:s.p[0],b=s.p[s.p.length-1],k=gap+17,len=Math.hypot(X(b)-X(a),Y(b)-Y(a)),fs=ini&&vv?Math.max(9,Math.min(f+1,(len-70)/(s.nome.length*.68))):f+1,sh=si&&!vv?Math.max(0,s.nome.length*fs*.35+38-len/2):0,hw=s.nome.length*fs*.36+gap+6,mx=(X(a)+X(b))/2,my=(Y(a)+Y(b))/2,
      cr=g.ch.filter(z=>z.ramal&&s.p.includes(z.p[0])&&s.d[0]*z.s[0].d[1]-s.d[1]*z.s[0].d[0]>0).map(z=>(X(z.p[0])-mx)*s.d[0]+(Y(z.p[0])-my)*s.d[1]).find(v=>Math.abs(v)<hw),
-     sf=sh||(cr===undefined?0:cr+hw),cx=mx-s.d[1]*k+s.d[0]*sf,cy=my+s.d[0]*k+s.d[1]*sf;let g=Math.atan2(s.d[1],s.d[0])*180/Math.PI;if(g>90.1)g-=180;if(g<-90)g+=180;
-     tx(cx,cy+4,s.nome.toUpperCase(),fs,B,'middle',600,`transform="rotate(${g.toFixed(1)} ${cx} ${cy})"`)});
+     sf=sh||(cr===undefined?0:cr+hw),cx=mx-s.d[1]*k+s.d[0]*sf,cy=my+s.d[0]*k+s.d[1]*sf;let ang=Math.atan2(s.d[1],s.d[0])*180/Math.PI;if(ang>90.1)ang-=180;if(ang<-90)ang+=180;
+     tx(cx,cy+4,s.nome.toUpperCase(),fs,B,'middle',600,`transform="rotate(${ang.toFixed(1)} ${cx} ${cy})"`)});
     P.forEach(p=>p.c&&lab.push(p))});
    const mk=(p)=>{const n=[p.d[1],-p.d[0]],a=[X(p)+n[0]*22+p.d[0]*14,Y(p)+n[1]*22+p.d[1]*14],b=[X(p)-n[0]*34+p.d[0]*14,Y(p)-n[1]*34+p.d[1]*14];ln(...a,...b,B);[a,b].forEach(z=>{o+=`<circle cx="${z[0]}" cy="${z[1]}" r="9" fill="#fff" stroke="${B}" stroke-width="1.5"/>`;tx(z[0],z[1]+4,gi+(g.q?0:1),12,B,'middle',700)})};
    if(g.q){const p=g.ch[0].p[0];mk({...p,d:[-1,0]})}
