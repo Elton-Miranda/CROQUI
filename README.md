@@ -45,7 +45,9 @@ Fica na pasta `texto/` e não altera o app do piloto. Link: `https://elton-miran
 2. O trajeto da primária é feito **uma vez só**, por texto ou aproveitando o mapeamento com GPS do app (botão **Usar o mapa com GPS**). Na próxima ocorrência da mesma primária, o desenho volta pronto.
 3. A folha sai em **PDF**. Só aparece preenchido o que foi informado.
 
-**Ponteamento:** 1 a cada 3 metros de cabo instalado, calculado sozinho e arredondado para baixo. A metragem vem do mapa, do `vão` escrito no trajeto ou da própria mensagem (`troquei 210m de cabo do poste 2 ao 7`). Se o técnico escrever a quantidade, vale a dele. Para mudar a regra: `METROS_POR_PONTEAMENTO` em `texto/texto.js`.
+**Metragem do cabo:** distância entre os postes + sobra. Se não houver sobra informada, soma 30 cm em cada vão, por causa da curvatura do cabo no poste. Ex.: vão de 40 m = 40,30 m de cabo. A sobra vai na mensagem: `troquei cabo do poste 2 ao 7, sobra 5m`.
+
+**Ponteamento:** 1 a cada 3 metros de cabo instalado, sem arredondar (aparece com 2 casas). A distância vem do mapa com GPS ou do `vão` escrito no trajeto. Quando o técnico informa os metros do cabo (`troquei 210m de cabo do poste 2 ao 7`, ou metragem corrigida à mão no mapa), esse valor é usado sem acréscimo. Se ele escrever a quantidade de ponteamento, vale a dele. Para mudar a regra: `METROS_POR_PONTEAMENTO` e `CURVATURA` em `texto/texto.js`.
 
 **Símbolos:** vermelho = cabo instalado, azul = substituído, cinza = existente, bolinha = ponteamento, XC = poste de concreto, XM = poste de madeira.
 
