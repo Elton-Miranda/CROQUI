@@ -20,8 +20,9 @@ xm postes 2, 5
 ctop 2003 branca poste 4 portas 17-24`;
 const SV=[['DROP PROV/CÉU',/drop.*(prov|ceu)/],['IDENTIFICAÇÃO',/identific/],['TROCA CTO',/troca\w*\s+(de\s+)?cto|cto\w*\s+trocada/],['ETIQ. DROP',/etiq/],['CONECTOR',/conector/],['POSTE RET FIO',/ret\w*\.?\s*(de\s+)?fio|poste ret/],['RET FIBRA VIVO MET',/ret\w*\.?\s*(de\s+)?fibra/],['TENSIONAMENTO',/tension/],['PONTEAMENTO',/pontea/]];
 // Trajetos guardados por primária: texto, ou {pontos,trechos} vindo do mapa com GPS
-const KEY='croqui_texto_trajetos_v1',KMSG='croqui_texto_mensagem_v1',KMAPA='croqui_mapeamento_v1',KPERFIL='croqui_perfil_tecnico',METROS_POR_PONTEAMENTO=3;
-let base={};try{Object.assign(base,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const KEY='croqui_texto_trajetos_v1',KMSG='croqui_texto_mensagem_v1',KMAPA='croqui_mapeamento_v1',KPERFIL='croqui_perfil_tecnico',METROS_POR_PONTEAMENTO=3,CURVATURA=0.30; // CURVATURA: metros a mais em cada vão quando não há sobra informada
+let base={};
+const n2=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:2,useGrouping:false,minimumFractionDigits:Math.abs(v-Math.round(v))<.005?0:2});try{Object.assign(base,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const hoje=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2)};
 
 function lerMsg(t){
@@ -37,9 +38,12 @@ function lerMsg(t){
    if(pend){ult={c:c&&c[1],t:s};r.obs.push(ult);continue}
    if(/defeito|quebrad|queimad|rompi|danific/.test(q)){if(c||!ult){ult={c:c&&c[1],t:s};r.obs.push(ult)}else ult.t+=', '+s;continue}
    const fx=q.match(/postes?\s*(\d+)\s*(?:ao?|ate|-)\s*(?:o\s*)?(?:poste\s*)?(\d+)/),tr=fx?[Math.min(+fx[1],+fx[2]),Math.max(+fx[1],+fx[2])]:/tod[oa]|inteir/.test(q)?[1,1e9]:null;
+   const sb=q.match(/\bsobra\w*\s*(?:de\s*)?(\d+(?:[.,]\d+)?)\s*(cm|m)?|(\d+(?:[.,]\d+)?)\s*(cm|m(?:etros?)?)?\s*de sobra/),sob=sb?+(sb[1]||sb[3]).replace(',','.')/((sb[2]||sb[4])=='cm'?100:1):null;
+   if(sb)q=q.replace(sb[0],' ');
+   if(sb&&!/\bcabo\b/.test(q)){const u=r.cabo[r.cabo.length-1];if(u&&u.v)u.sb=(u.sb||0)+sob;else r.nao.push(s+' (escreva a sobra depois do cabo instalado)');continue}
    if(/\bcabo\b/.test(q)&&/troqu|trocad|substitu|lanc|instal|passei|retir/.test(q)){
     if(!tr){r.nao.push(s+' (diga "todo" ou "do poste 2 ao 7")');continue}
-    const so=/lanc|instal|passei/.test(q),ret=/retir/.test(q);    const mt=q.match(/(\d+(?:[.,]\d+)?)\s*m(?:etros?|ts?)?\b/);r.cabo.push({a:tr[0],b:tr[1],v:!ret||so,z:!so||ret,m:mt&&+mt[1].replace(',','.')});
+    const so=/lanc|instal|passei/.test(q),ret=/retir/.test(q);    const mt=q.match(/(\d+(?:[.,]\d+)?)\s*m(?:etros?|ts?)?\b/);r.cabo.push({a:tr[0],b:tr[1],v:!ret||so,z:!so||ret,m:mt&&+mt[1].replace(',','.'),sb:!ret||so?sob:null});
     if(mt&&ret&&!so)r.s['RET FIBRA VIVO MET']=mt[1];continue}
    const sv=SV.find(v=>v[1].test(q)||(v[0]=='TROCA CTO'&&/troqu|trocad|trocar/.test(q)&&/cto/.test(q)));
    if(sv){if(sv[0]=='TROCA CTO'){const todas=[...q.matchAll(/\d{3,6}/g)].map(x=>x[0]),z=q.match(/\b\d{1,2}\b/);
@@ -53,7 +57,7 @@ function lerMsg(t){
 const rot=(d,g)=>{const a=g*Math.PI/180;return[d[0]*Math.cos(a)-d[1]*Math.sin(a),d[0]*Math.sin(a)+d[1]*Math.cos(a)]};
 function lerTraj(t){ // grupos (separados por "continua embaixo") > correntes > trechos de postes
  const G=[],nao=[];let g,ch,seg,main;const novo=()=>{g={ch:[],q:G.length>0};G.push(g);ch=main=null;seg=null};novo();
- for(const L0 of t.split('\n')){const L1=L0.trim();if(!L1)continue;const vm=N(L1).match(/[,\s]*vaos?\s*(?:de\s*)?((?:\d+(?:\.\d+)?\s*m?[\s,]*)+)$/),L=vm?L1.slice(0,vm.index):L1,n=N(L),vs=vm?vm[1].match(/\d+(\.\d+)?/g).map(Number):[];
+ for(const L0 of t.split('\n')){const L1=L0.trim();if(!L1)continue;const vm=N(L1).match(/[,\s]*vaos?\s*(?:de\s*)?((?:\d+(?:[.,]\d+)?\s*m?[\s,;]*)+)$/),L=vm?L1.slice(0,vm.index):L1,n=N(L),vs=vm?vm[1].match(/\d+([.,]\d+)?/g).map(v=>+v.replace(',','.')):[];
   if(/^continua/.test(n)){if(g.ch.length)novo();continue}
   let m=n.match(/^ctop?\s*-?\s*(\w+)/);
   if(m){const p=n.match(/poste\s*(\d+)/),f=n.match(/portas?\s*(\d+\s*[-a]\s*\d+)/),i=p&&seg?seg.p[+p[1]-1]:null;
@@ -72,6 +76,7 @@ function lerTraj(t){ // grupos (separados por "continua embaixo") > correntes > 
   const fimG=()=>{const a=G[G.length-2],c=a&&a.ch[0];return c&&c.p[c.p.length-1]};
   seg={d,nome,p:[],o:org};
   for(let i=0;i<+q[1];i++){const b=org||{x:-1,y:0},ant=seg.p[i-1]||org||(g.q&&fimG())||null,ne=i-(seg.p[0]&&!seg.p[0].pv?1:0),o={pv:ant,m:ant?(vs.length>1?vs[ne]:vs[0])||0:0,x:b.x+d[0]*(i+1),y:b.y+d[1]*(i+1),d,k:q[2]||'xc'};seg.p.push(o);ch.p.push(o)}
+  if(vm&&/vaos/.test(vm[0])&&vs.length==1&&/,\d/.test(vm[1])&&seg.p.filter(p=>p.pv).length>1)nao.push(L1+' (separe os vãos com vírgula e espaço: 35, 40)');
   if(vs.length>1&&vs.length!=seg.p.filter(p=>p.pv).length)nao.push(L1+' (informou '+vs.length+' vãos para '+seg.p.filter(p=>p.pv).length+')');
   (ch.s=ch.s||[]).push(seg)}
  const P=[];
@@ -88,7 +93,7 @@ function lerMapa(m){
  m.pontos.forEach((q,i)=>{const p={x:(q.lng-p0.lng)*g*R*k,y:-(q.lat-p0.lat)*g*R,d:[1,0],k:/xm/i.test(q.tipo)?'xm':'xc',i:i+1,rua:q.rua||'',pv:null,m:0},c=q.caixa;
   if(c)p.c={t:c.tipo,n:String(c.num||'').replace(/^ctop?\W*/i,''),cor:c.corNome||'',f:String(c.contagem||'')};id[q.id]=p;P.push(p)});
  const ds=m.trechos.map(t=>Math.hypot(id[t.de].x-id[t.para].x,id[t.de].y-id[t.para].y)).filter(d=>d>0).sort((a,b)=>a-b),u=ds[ds.length>>1]||30;P.forEach(p=>{p.x/=u;p.y/=u});
- for(const t of m.trechos){const a=id[t.de],b=id[t.para],l=Math.hypot(b.x-a.x,b.y-a.y)||1;b.pv=a;b.m=+t.metragem||0;b.d=[(b.x-a.x)/l,(b.y-a.y)/l];
+ for(const t of m.trechos){const a=id[t.de],b=id[t.para],l=Math.hypot(b.x-a.x,b.y-a.y)||1;b.pv=a;b.cabo=!!t.editada;b.m=t.editada?+t.metragem||0:l*u;b.d=[(b.x-a.x)/l,(b.y-a.y)/l];
   let c=ch.find(c=>c.p[c.p.length-1]==a);if(!c){c={p:[a],ramal:ch.some(c=>c.p.includes(a))};if(!c.ramal)a.d=b.d;ch.push(c)}c.p.push(b)}
  P.filter(p=>!ch.some(c=>c.p.includes(p))).forEach(p=>ch.push({p:[p]}));
  for(const c of ch){c.s=[];let s=null;c.p.forEach((p,i)=>{if(c.ramal&&!i)return;if(!s||s.nome!=p.rua||s.d[0]*p.d[0]+s.d[1]*p.d[1]<.8){s={nome:p.rua,d:p.d,p:[],o:i?c.p[i-1]:null};c.s.push(s)}s.p.push(p)})}
@@ -156,15 +161,18 @@ function render(){const r=lerMsg($('msg').value);r.h.DATA=r.h.DATA||hoje();
  if((r.h.SP||'')!==prim){prim=r.h.SP||'';const b=base[prim];$('traj').value=typeof b=='string'?b:''}
  const doMapa=base[prim]&&base[prim].pontos,T=doMapa?lerMapa(base[prim]):lerTraj($('traj').value),nota=[];
  $('porTexto').hidden=!!doMapa;$('porMapa').hidden=!doMapa;
- if(doMapa)$('infoMapa').textContent='Trajeto da primária '+prim+' vindo do mapa: '+T.P.length+' postes, '+T.P.reduce((s,p)=>s+p.m,0)+' m.';
+ if(doMapa)$('infoMapa').textContent='Trajeto da primária '+prim+' vindo do mapa: '+T.P.length+' postes, '+n2(T.P.reduce((s,p)=>s+p.m,0))+' m.';
  r.cabo.forEach(t=>t.set=vaos(T,t.a,t.b));if(r.pt)r.pt.set=vaos(T,r.pt[0],r.pt[1]);
- // Regra: 1 ponteamento a cada 3 metros de cabo instalado
+ // Regra: cabo = distância entre postes + sobra (sem sobra, +30 cm por vão). Ponteamento = cabo ÷ 3, sem arredondar
  const inst=r.cabo.filter(t=>t.v&&t.set&&t.set.size);
- if(inst.length){let m=0,sem=false;const ja=new Set();for(const t of inst){if(t.m){m+=t.m;t.set.forEach(p=>ja.add(p));continue}for(const p of t.set){if(ja.has(p))continue;ja.add(p);if(p.m)m+=p.m;else sem=true}}
-  const q=Math.floor(m/METROS_POR_PONTEAMENTO+1e-9),tem=r.s.PONTEAMENTO;
+ if(inst.length){let m=0,ex=0,nv=0,sb=0,sem=false;const ja=new Set();
+  for(const t of inst){if(t.sb!=null)sb+=t.sb;if(t.m){m+=t.m;t.set.forEach(p=>ja.add(p));continue}
+   for(const p of t.set){if(ja.has(p))continue;ja.add(p);if(!p.m){sem=true;continue}m+=p.m;if(t.sb==null&&!p.cabo){ex+=CURVATURA;nv++}}}
+  const tot=m+ex+sb,q=tot/METROS_POR_PONTEAMENTO,tem=r.s.PONTEAMENTO,
+   conta=n2(m)+' m'+(nv?' + '+n2(ex)+' m de curvatura ('+nv+' × '+n2(CURVATURA)+')':'')+(sb?' + '+n2(sb)+' m de sobra':'')+(nv||sb?' = '+n2(tot)+' m':'')+' de cabo';
   if(tem==null&&sem)nota.push('Para calcular o ponteamento, informe os metros. Ex.: "troquei 210m de cabo do poste 2 ao 7".');
-  else if(tem==null){r.s.PONTEAMENTO=q;r.pt=[1,1e9,1];r.pt.set=vaos(T,1,1e9);nota.push('Ponteamento calculado: '+String(+m.toFixed(1)).replace('.',',')+' m de cabo ÷ '+METROS_POR_PONTEAMENTO+' = '+q)}
-  else if(!sem&&Math.abs(+String(tem).replace(',','.')-q)>1)nota.push('Você informou '+tem+' de ponteamento. Pela metragem ('+(+m.toFixed(1))+' m) seriam '+q+'.')}
+  else if(tem==null){r.s.PONTEAMENTO=n2(q);r.pt=[1,1e9,1];r.pt.set=vaos(T,1,1e9);nota.push('Ponteamento: '+conta+' ÷ '+METROS_POR_PONTEAMENTO+' = '+n2(q)+'.')}
+  else if(!sem&&Math.abs(+String(tem).replace(',','.')-q)>1)nota.push('Você informou '+tem+' de ponteamento. Pela metragem ('+conta+') seriam '+n2(q)+'.')}
  const cs=T.P.filter(p=>p.c),acha=c=>cs.find(p=>N(p.c.n)==c||N(p.c.cor).replace(/\s/g,'')==c.replace(/\s/g,'')),sem=[];
  r.obs.forEach(z=>{if(z.c){z.p=acha(z.c);if(!z.p)sem.push(z.c)}});r.trp=[];r.troc.forEach(c=>{const p=acha(c);p?r.trp.push(p):sem.push(c)});
  svg=desenha(r,T);$('folha').innerHTML=svg;nome='croqui_'+(prim||'sem_primaria')+'_'+r.h.DATA.replace(/\D/g,'-');
@@ -182,7 +190,7 @@ $('usarMapa').onclick=()=>{let m=null;try{m=JSON.parse(localStorage.getItem(KMAP
  const ok=m&&Array.isArray(m.pontos)&&m.pontos.length>1&&Array.isArray(m.trechos);
  $('stMapa').textContent=!prim?'Escreva antes o número da primária na mensagem.':!ok?'Nenhum mapeamento neste celular. Toque em "Abrir o mapa", marque os postes e volte aqui.':'';
  if(!prim||!ok)return;
- const v=new Set(m.pontos.map(p=>p.id));base[prim]={pontos:m.pontos.map(({id,lat,lng,tipo,rua,caixa})=>({id,lat,lng,tipo,rua,caixa})),trechos:m.trechos.filter(t=>v.has(t.de)&&v.has(t.para)).map(({de,para,metragem})=>({de,para,metragem}))};guarda();render()};
+ const v=new Set(m.pontos.map(p=>p.id));base[prim]={pontos:m.pontos.map(({id,lat,lng,tipo,rua,caixa})=>({id,lat,lng,tipo,rua,caixa})),trechos:m.trechos.filter(t=>v.has(t.de)&&v.has(t.para)).map(({de,para,metragem,editada})=>({de,para,metragem,editada}))};guarda();render()};
 $('voltaTexto').onclick=()=>{if(!confirm('Apagar o trajeto do mapa desta primária e escrever por texto?'))return;delete base[prim];guarda();prim=null;render()};
 ['troquei cabo do poste ','troquei cabo todo','oc ','endereço ','ponteamento ','tensionamento ','ret fibra ','poste ret fio ','conector ','troquei ctop ','precisa trocar ctop ','etiq drop ','drop prov ','identificação '].forEach(w=>{const b=document.createElement('button');b.textContent=w.trim();b.style.flex='none';b.onclick=()=>{const m=$('msg');m.value=m.value.replace(/\s*$/,m.value.trim()?'\n':'')+w;m.focus();m.setSelectionRange(m.value.length,m.value.length);render()};$('chips').append(b)});
 try{$('msg').value=localStorage.getItem(KMSG)||perfil()}catch(e){}
